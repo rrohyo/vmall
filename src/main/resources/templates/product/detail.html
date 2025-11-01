@@ -1,0 +1,158 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>상품 상세</title>
+</head>
+<body>
+<div th:if="${p != null}">
+    <h2 th:text="${p.name}"></h2>
+
+    <img th:if="${p.mainImageUrl}" th:src="${p.mainImageUrl}" style="max-height:200px;">
+    <p>가격: <span th:text="${p.price}"></span>원</p>
+    <p>카테고리: <span th:text="${p.category}"></span></p>
+    <p th:if="${p.description}" th:text="${p.description}"></p>
+
+    <h3>옵션 / 재고</h3>
+    <div th:if="${#lists.isEmpty(p.options)}">옵션이 없습니다.</div>
+    <table th:if="${!#lists.isEmpty(p.options)}" border="1" cellpadding="6">
+        <tr><th>ID</th><th>사이즈</th><th>색상</th><th>재고</th><th>추가금</th></tr>
+        <tr th:each="o : ${p.options}">
+            <td th:text="${o.id}"></td>
+            <td th:text="${o.sizeLabel}"></td>
+            <td th:text="${o.colorLabel}"></td>
+            <td th:text="${o.stock}"></td>
+            <td th:text="${o.extraPrice}"></td>
+        </tr>
+    </table>
+
+    <hr>
+    <a th:href="@{/product/list}">← 목록</a>
+
+    <!-- ✅ 로그인 사용자만 상품 삭제 가능 -->
+    <span sec:authorize="isAuthenticated()"
+          th:if="${#authentication.name == p.member.memberId}">
+        | <a th:href="@{/product/delete/{id}(id=${p.id})}"
+             onclick="return confirm('삭제하시겠습니까?');">삭제</a>
+    </span>
+
+    <span sec:authorize="isAnonymous()">
+        | <a href="#" onclick="alert('로그인 후 이용 가능합니다.'); return false;">삭제</a>
+    </span>
+
+    <hr>
+    <h3>구매하기</h3>
+
+    <!-- ✅ 로그인 사용자 -->
+    <form sec:authorize="isAuthenticated()" method="post" th:action="@{/order/new}">
+        <input type="hidden" name="productId" th:value="${p.id}">
+        <label>옵션 선택:</label>
+        <select name="optionId" required>
+            <option th:each="o : ${p.options}"
+                    th:value="${o.id}"
+                    th:text="${(o.sizeLabel != null ? o.sizeLabel : o.colorLabel) + ' (' + o.stock + '개 남음)'}"></option>
+        </select>
+        <label>수량:</label>
+        <input type="number" name="quantity" value="1" min="1">
+        <button type="submit">구매하기</button>
+    </form>
+
+    <!-- ✅ 비로그인 사용자 -->
+    <form sec:authorize="isAnonymous()" onsubmit="alert('로그인 후 구매할 수 있습니다.'); return false;">
+        <button type="submit">구매하기</button>
+    </form>
+</div>
+
+<hr id="reviews">
+<h3>리뷰</h3>
+
+<!-- 로그인 / 비로그인 / 구매자 구분 -->
+<form sec:authorize="isAnonymous()" onsubmit="alert('로그인 후 리뷰를 작성할 수 있습니다.'); return false;">
+    <textarea name="content" rows="3" cols="60" placeholder="로그인 후 이용 가능" disabled></textarea><br>
+    <button type="submit" disabled>리뷰 등록</button>
+</form>
+
+<form sec:authorize="isAuthenticated()" th:if="${!hasPurchased}"
+      onsubmit="alert('구매자만 리뷰를 작성할 수 있습니다.'); return false;">
+    <textarea name="content" rows="3" cols="60" placeholder="구매자만 작성 가능" disabled></textarea><br>
+    <button type="submit" disabled>리뷰 등록</button>
+</form>
+
+<form sec:authorize="isAuthenticated()" th:if="${hasPurchased}" method="post" th:action="@{/review/new}">
+    <input type="hidden" name="productId" th:value="${p.id}">
+    평점:
+    <select name="rating">
+        <option value="5">★★★★★ (5)</option>
+        <option value="4">★★★★ (4)</option>
+        <option value="3">★★★ (3)</option>
+        <option value="2">★★ (2)</option>
+        <option value="1">★ (1)</option>
+    </select><br>
+    내용:<br>
+    <textarea name="content" rows="3" cols="60" required></textarea><br>
+    <button type="submit">리뷰 등록</button>
+</form>
+
+<!-- 리뷰 목록 -->
+<div th:if="${#lists.isEmpty(reviewList)}">아직 리뷰가 없습니다.</div>
+<ul>
+    <li th:each="r : ${reviewList}">
+        <b th:text="${r.member.name}"></b> |
+        평점: <span th:text="${r.rating}"></span> |
+        <span th:text="${#temporals.format(r.createdAt, 'yyyy-MM-dd HH:mm')}"></span><br>
+        <span th:text="${r.content}"></span>
+
+        <!-- 본인 리뷰만 삭제 가능 -->
+        <form sec:authorize="isAuthenticated()"
+              th:if="${#authentication.name == r.member.memberId}"
+              method="post"
+              th:action="@{/review/delete/{id}(id=${r.id})}"
+              style="display:inline;">
+            <button type="submit">삭제</button>
+        </form>
+    </li>
+</ul>
+
+<hr id="qna">
+<h3>상품 문의</h3>
+
+<form sec:authorize="isAnonymous()" onsubmit="alert('로그인 후 문의를 작성할 수 있습니다.'); return false;">
+    <textarea name="question" rows="3" cols="60" placeholder="로그인 후 이용 가능" disabled></textarea><br/>
+    <button type="submit" disabled>문의 등록</button>
+</form>
+
+<form sec:authorize="isAuthenticated()" method="post" th:action="@{/qna/ask}">
+    <input type="hidden" name="productId" th:value="${p.id}">
+    질문:<br/>
+    <textarea name="question" rows="3" cols="60" required></textarea><br/>
+    <button type="submit">문의 등록</button>
+</form>
+
+<!-- ✅ QNA 목록 및 답변 (상품 등록자만 답변 가능) -->
+<div th:if="${#lists.isEmpty(qnaList)}">등록된 문의가 없습니다.</div>
+<ul>
+    <li th:each="q : ${qnaList}">
+        <div><b th:text="${q.member.name}"></b> |
+            <span th:text="${#temporals.format(q.createdAt, 'yyyy-MM-dd HH:mm')}"></span></div>
+        <div>Q. <span th:text="${q.question}"></span></div>
+
+        <!-- 답변 -->
+        <div th:if="${q.answered}" style="color:green;">A. <span th:text="${q.answer}"></span></div>
+        <div th:if="${!q.answered}" style="color:gray;">답변 대기중</div>
+
+        <!-- ✅ 상품 등록자만 답변 가능 -->
+        <form sec:authorize="isAuthenticated()"
+              th:if="${#authentication.name == p.member.memberId && !q.answered}"
+              method="post" th:action="@{/qna/answer}">
+            <input type="hidden" name="qnaId" th:value="${q.id}">
+            <input type="hidden" name="productId" th:value="${p.id}">
+            <textarea name="answer" rows="2" cols="50" placeholder="답변 입력"></textarea><br/>
+            <button type="submit">답변 등록</button>
+        </form>
+    </li>
+</ul>
+</body>
+</html>
+
+

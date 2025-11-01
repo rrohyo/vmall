@@ -1,0 +1,21 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>회원가입</title></head>
+<body>
+<h2>회원가입</h2>
+<form method="post" th:action="@{/member/register}">
+    아이디: <input type="text" name="memberId" required><br>
+    비밀번호: <input type="password" name="password" required><br>
+    이름: <input type="text" name="name" required><br>
+    이메일: <input type="email" name="email"><br>
+    폰번호: <input type="text" name="phoneNumber"><br>
+    주소: <input type="text" name="address"><br>
+    <button type="submit">가입</button>
+</form>
+
+<div th:if="${error}" th:text="${error}" style="color:red;"></div>
+<div th:if="${success}" th:text="${success}" style="color:green;"></div>
+
+<a th:href="@{/member/login}">로그인으로 돌아가기</a>
+</body>
+</html>

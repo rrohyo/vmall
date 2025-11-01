@@ -1,0 +1,36 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><title>상품 목록</title></head>
+<body>
+<h2>상품 목록</h2>
+
+<form method="get" th:action="@{/product/list}">
+    카테고리:
+    <select name="category">
+        <option value="">전체</option>
+        <option th:each="c : ${T(com.webshop.domain.product.ProductCategory).values()}"
+                th:value="${c}" th:text="${c}"></option>
+    </select>
+    키워드: <input type="text" name="keyword" th:value="${keyword}">
+    <button type="submit">검색</button>
+
+    <!-- ✅ 로그인한 사용자만 “상품 등록” 보이게 -->
+    <span sec:authorize="isAuthenticated()">
+      <a th:href="@{/product/new}">상품 등록</a>
+    </span>
+</form>
+
+<div th:if="${#lists.isEmpty(products)}">상품이 없습니다.</div>
+
+<ul>
+    <li th:each="p : ${products}">
+        <a th:href="@{/product/detail/{id}(id=${p.id})}">
+            <img th:if="${p.mainImageUrl}" th:src="${p.mainImageUrl}" style="height:60px;">
+            <span th:text="${p.name}"></span> -
+            <span th:text="${p.price}"></span>원
+            [<span th:text="${p.category}"></span>]
+        </a>
+    </li>
+</ul>
+</body></html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>배송 관리</title>
+</head>
+<body>
+<h2>배송 관리</h2>
+
+<div th:if="${#lists.isEmpty(orders)}">
+    <p>아직 배송 중인 주문이 없습니다.</p>
+</div>
+
+<table th:if="${!#lists.isEmpty(orders)}" border="1" cellpadding="6">
+    <tr>
+        <th>주문번호</th>
+        <th>상품명</th>
+        <th>구매자</th>
+        <th>배송지</th>
+        <th>상태</th>
+        <th>변경</th>
+    </tr>
+    <tr th:each="o : ${orders}">
+        <td th:text="${o.id}"></td>
+        <td th:text="${o.product.name}"></td>
+        <td th:text="${o.member.name}"></td>
+        <td th:text="${o.delivery.address}"></td>
+        <td th:text="${o.delivery.status}"></td>
+        <td>
+            <form method="post" th:action="@{/delivery/update}">
+                <input type="hidden" name="deliveryId" th:value="${o.delivery.id}">
+                <select name="status">
+                    <option value="READY" th:selected="${o.delivery.status == T(com.webshop.domain.order.OrderStatus).READY}">READY</option>
+                    <option value="SHIPPING" th:selected="${o.delivery.status == T(com.webshop.domain.order.OrderStatus).SHIPPING}">SHIPPING</option>
+                    <option value="COMPLETE" th:selected="${o.delivery.status == T(com.webshop.domain.order.OrderStatus).COMPLETE}">COMPLETE</option>
+                </select>
+                <button type="submit">변경</button>
+            </form>
+        </td>
+    </tr>
+</table>
+
+<a th:href="@{/product/list}">← 상품 목록</a>
+</body>
+</html>

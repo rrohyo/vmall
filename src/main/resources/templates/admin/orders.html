@@ -1,0 +1,47 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>관리자 주문 관리</title></head>
+<body>
+<h2>전체 주문 관리</h2>
+
+<form method="get" th:action="@{/admin/orders}">
+    상태 필터:
+    <select name="status" onchange="this.form.submit()">
+        <option value="">전체</option>
+        <option th:each="s : ${statusList}"
+                th:value="${s}"
+                th:text="${s}"
+                th:selected="${selectedStatus == s}"></option>
+    </select>
+</form>
+
+<table border="1" cellpadding="6">
+    <tr>
+        <th>주문번호</th>
+        <th>상품명</th>
+        <th>구매자</th>
+        <th>배송주소</th>
+        <th>현재상태</th>
+        <th>변경</th>
+    </tr>
+    <tr th:each="o : ${orders}">
+        <td th:text="${o.id}"></td>
+        <td th:text="${o.product.name}"></td>
+        <td th:text="${o.member.name}"></td>
+        <td th:text="${o.delivery.address}"></td>
+        <td th:text="${o.delivery.status}"></td>
+        <td>
+            <form method="post" th:action="@{/admin/orders/update}">
+                <input type="hidden" name="deliveryId" th:value="${o.delivery.id}">
+                <select name="status">
+                    <option th:each="s : ${statusList}" th:value="${s}" th:text="${s}"></option>
+                </select>
+                <button type="submit">변경</button>
+            </form>
+        </td>
+    </tr>
+</table>
+
+<a th:href="@{/product/list}">← 상품 목록</a>
+</body>
+</html>

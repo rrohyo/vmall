@@ -1,0 +1,39 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"><head><title>상품 등록</title></head>
+<body>
+<h2>상품 등록</h2>
+<form method="post" th:action="@{/product/new}" enctype="multipart/form-data">
+    이름: <input type="text" name="name" required><br>
+    가격: <input type="number" name="price" step="0.01" required><br>
+    카테고리:
+    <select name="category" required>
+        <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"></option>
+    </select><br>
+    설명: <br><textarea name="description" rows="3" cols="60"></textarea><br>
+    대표 이미지: <input type="file" name="image" accept="image/*"><br>
+
+    <h3>옵션(사이즈/색상) + 재고 + 추가금</h3>
+    <div id="ops">
+        <div>
+            사이즈: <input type="text" name="size">
+            색상: <input type="text" name="color">
+            재고: <input type="number" name="stock" value="0">
+            추가금: <input type="number" name="extraPrice" step="0.01" value="0">
+        </div>
+    </div>
+    <button type="button" onclick="addOp()">+ 옵션 추가</button><br><br>
+
+    <button type="submit">등록</button>
+    <a th:href="@{/product/list}">목록</a>
+</form>
+<script>
+    function addOp(){
+      const d=document.createElement('div');
+      d.innerHTML='사이즈:<input type="text" name="size"> ' +
+                  '색상:<input type="text" name="color"> ' +
+                  '재고:<input type="number" name="stock" value="0"> ' +
+                  '추가금:<input type="number" name="extraPrice" step="0.01" value="0">';
+      document.getElementById('ops').appendChild(d);
+    }
+</script>
+</body></html>

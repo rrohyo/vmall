@@ -1,0 +1,15 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>리뷰 작성</title></head>
+<body>
+<h2>리뷰 작성</h2>
+
+<form th:action="@{/review/new}" method="post">
+    <input type="hidden" name="productId" th:value="${productId}">
+    <textarea name="content" rows="5" cols="60" placeholder="리뷰를 입력하세요"></textarea><br>
+    <button type="submit">등록</button>
+</form>
+
+<a th:href="@{/product/detail/{id}(id=${productId})}">뒤로가기</a>
+</body>
+</html>
